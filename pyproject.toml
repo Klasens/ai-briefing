@@ -1,0 +1,50 @@
+[project]
+name = "ainews"
+version = "0.1.0"
+description = "A self-hosted AI news reader: feeds, research papers, viral X posts, YC launches and watched pages in one deduplicated store, with a daily digest and an optional AI-written brief."
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "feedparser>=6.0",
+    "httpx>=0.27",
+    "jinja2>=3.1",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "pyyaml>=6.0",
+    "tzdata>=2024.1",  # zoneinfo data for x.schedule in minimal containers
+    "uvicorn>=0.29",
+]
+
+[project.scripts]
+ainews = "ainews.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ainews"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+# xunit1 keeps each testcase's file and line in JUnit reports (the CI evidence uses them).
+junit_family = "xunit1"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# harness/ holds copies of the agentic-engineering tools, refreshed by install.sh --update.
+# Plan notes keep one-off scripts as they were run (a record, not code to maintain).
+extend-exclude = ["harness", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

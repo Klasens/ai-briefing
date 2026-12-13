@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{# Home: the day's brief leads, its first top story set large. Every entry ends with the items it
+   cites, each linked by its own title and labelled with its source; the model's text is shown as
+   plain, escaped text. Below the brief, the rest of the day from the other tabs, each with its
+   count and a link to the whole tab on that day. #}
+{% macro sources(ids) -%}
+  {%- for i in ids if i in events %}{% set e = events[i] -%}
+    <a href="{{ e.url }}" target="_blank" rel="noopener">{{ title_of(e) }}</a> <span class="src">{{ source_name(e) }}</span>{% if not loop.last %} · {% endif %}
+  {%- endfor -%}
+{%- endmacro %}
+{% macro line_section(title, lines, kind, more=None, changes=False) %}
+  {% if lines %}
+  <section class="briefly__col briefly__col--{{ kind }}">
+    <h3 class="briefly__head">{{ title }}</h3>
+    <ul class="lines">
+      {% for ln in lines %}
+        <li>{{ ln.text }}
+          <span class="sources">
+            {%- if changes %}{% for d in seen_days(ln.item_ids, events) %}
+              <a href="/changes?day={{ d }}">Changes</a> ·{% endfor %}{% endif %}
+            {{ sources(ln.item_ids) }}</span></li>
+      {% endfor %}
+    </ul>
+    {% if more %}<a class="onward" href="{{ more[0] }}">{{ more[1] }} <span aria-hidden="true">→</span></a>{% endif %}
+  </section>
+  {% endif %}
+{% endmacro %}
+{% macro byline() -%}
+  Written by {{ row.model }} at {{ generated.strftime("%H:%M") }} from
+  {{ row.input_count }} collected item{{ "" if row.input_count == 1 else "s" }}; every line links
+  to what it cites. About a three-minute read.
+{%- endmacro %}
+{% block content %}
+{% set d = on.isoformat() %}
+{% if row is none %}
+  <div class="notice notice--lead">
+    <p class="kicker">The morning brief</p>
+    <h1>{{ "No brief yet" if day is none else "No brief for " ~ day.strftime("%A %-d %B") }}</h1>
+    <p>No brief was built{% if day is not none %} for that day{% endif %}.
+      {%- if day is none or day == today %} The worker writes one each morning at {{ due.strftime("%H:%M") }}.{% endif %}
+      <a href="/news">News</a> has the stories collected, and the <a href="/archive">Archive</a>
+      lists every day.</p>
+  </div>
+{% elif brief is none %}
+  <div class="notice notice--lead notice--failed">
+    <p class="kicker">The morning brief</p>
+    <h1>No brief for {{ day.strftime("%A %-d %B") }}</h1>
+    <p>The brief for this day could not be built: {{ row.error or "no reason was given" }}.
+      <a href="/news">News</a> has the stories collected.</p>
+  </div>
+{% else %}
+  {% if not (brief.top or brief.glance or brief.research or brief.changes or brief.x or brief.yc) %}
+    <div class="notice notice--lead">
+      <p class="kicker">The morning brief</p>
+      <h1>Nothing stood out</h1>
+      <p><a href="/news">News</a> has everything collected.</p>
+    </div>
+  {% elif not brief.top %}
+    <header class="page-head">
+      <p class="kicker">The morning brief</p>
+      <h1>{{ day.strftime("%A %-d %B") }}</h1>
+      <p class="byline">{{ byline() }}</p>
+    </header>
+  {% endif %}
+  {% if brief.top %}
+  {% set t = brief.top[0] %}
+  <div class="front">
+    <article class="lead">
+      <p class="lead__eyebrow"><span class="ordinal" aria-hidden="true">01</span><span class="kicker kicker--brief">The morning brief</span></p>
+      <h1 class="lead__headline">{{ t.headline }}</h1>
+      <p class="lead__summary">{{ t.summary }}</p>
+      <p class="why"><strong>Why it matters:</strong> {{ t.why }}</p>
+      <p class="sources">{{ sources(t.item_ids) }}</p>
+    </article>
+    <aside class="contents" aria-label="In this edition">
+      {% include "_illustration.html" %}
+      <h2 class="contents__head">In this edition</h2>
+      <ul>
+        <li>{% if more.digest %}<a href="/digest/{{ d }}">News</a><span>{{ more.news_count }} stor{{ "y" if more.news_count == 1 else "ies" }}</span>{% else %}News<span>no digest</span>{% endif %}</li>
+        <li><a href="/research?day={{ d }}">Research</a><span>{{ more.papers_count }} paper{{ "" if more.papers_count == 1 else "s" }}</span></li>
+        <li><a href="/posts?day={{ d }}">Posts</a><span>{{ more.posts | length }} post{{ "" if more.posts | length == 1 else "s" }}</span></li>
+        <li><a href="/yc?day={{ d }}">YC</a><span>{{ more.yc | length }} item{{ "" if more.yc | length == 1 else "s" }}</span></li>
+        <li><a href="/changes?day={{ d }}">Changes</a><span>{{ more.changes | length }} page{{ "" if more.changes | length == 1 else "s" }}</span></li>
+      </ul>
+      <p class="byline">{{ byline() }}</p>
+    </aside>
+  </div>
+  {% if brief.top | length > 1 %}
+  <section class="tops" aria-label="Top stories">
+    <h2 class="rule-head rule-head--top">Top stories</h2>
+    <ul class="stories">
+      {% for t in brief.top[1:] %}
+        <li class="story">
+          <span class="ordinal" aria-hidden="true">{{ "%02d" % (loop.index + 1) }}</span>
+          <h3 class="story__headline">{{ t.headline }}</h3>
+          <p>{{ t.summary }}</p>
+          <p class="why"><strong>Why it matters:</strong> {{ t.why }}</p>
+          <p class="sources">{{ sources(t.item_ids) }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% endif %}
+  {% if brief.glance or brief.research or brief.changes or brief.x or brief.yc %}
+  <section class="briefly" aria-label="Briefly">
+    <h2 class="rule-head rule-head--briefly">Briefly</h2>
+    <div class="briefly__grid">
+      {{ line_section("Worth a glance", brief.glance, "glance", ("/digest/" ~ d, "All the news") if more.digest else None) }}
+      {{ line_section("Research", brief.research, "research", ("/research?day=" ~ d, "All the papers")) }}
+      {{ line_section("Quiet changes", brief.changes, "changes", ("/changes?day=" ~ d, "All the changes"), changes=True) }}
+      {{ line_section("From X", brief.x, "x", ("/posts?day=" ~ d, "All the posts")) }}
+      {{ line_section("From YC", brief.yc, "yc", ("/yc?day=" ~ d, "All of YC")) }}
+    </div>
+  </section>
+  {% endif %}
+{% endif %}
+
+{# The rest of the day, from the same queries as its tabs. #}
+<section class="rest" aria-label="The rest of the day">
+  <h2 class="rule-head rule-head--edition">{{ "Also in this edition" if brief else "In this edition" }}</h2>
+  <div class="rest__grid">
+    <section class="rest__col rest__col--news">
+      <h3 class="rest__head">{% if more.digest %}<a href="/digest/{{ d }}">News</a> <span class="n">{{ more.news_count }}</span>{% else %}News{% endif %}</h3>
+      {% if more.news %}
+      <ul class="heads">
+        {% for item in more.news %}{% set e = item.lead %}
+        <li><span class="heads__src">{{ source_name(e) }}</span>
+          <a href="{{ e.url }}" target="_blank" rel="noopener">{{ title_of(e) }}</a></li>
+        {% endfor %}
+      </ul>
+      <a class="onward" href="/digest/{{ d }}">All {{ more.news_count }} stor{{ "y" if more.news_count == 1 else "ies" }} <span aria-hidden="true">→</span></a>
+      {% else %}
+      <p class="quiet">No digest for this day.</p>
+      {% endif %}
+    </section>
+    <section class="rest__col rest__col--papers">
+      <h3 class="rest__head"><a href="/research?day={{ d }}">Research</a> <span class="n">{{ more.papers_count }}</span></h3>
+      {% if more.papers %}
+      <ul class="heads">
+        {% for p in more.papers %}
+        <li>{% if p.meta %}<span class="heads__src">{{ p.meta }}</span>{% endif %}
+          <a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a></li>
+        {% endfor %}
+      </ul>
+      <a class="onward" href="/research?day={{ d }}">All {{ more.papers_count }} paper{{ "" if more.papers_count == 1 else "s" }} <span aria-hidden="true">→</span></a>
+      {% else %}
+      <p class="quiet">No papers listed for this day.</p>
+      {% endif %}
+    </section>
+  </div>
+  <div class="also-grid">
+    {% for key, label, things, unit in [("posts", "Posts", more.posts, "post"), ("yc", "YC", more.yc, "item"), ("changes", "Changes", more.changes, "page")] %}
+    <a class="also-card" href="/{{ key }}?day={{ d }}">
+      <span class="also-card__label">{{ label }} <span class="n">{{ things | length }}</span></span>
+      {% if things %}<span class="also-card__first">{{ title_of(things[0]) }}</span>
+      {% else %}<span class="also-card__first quiet">No {{ unit }}s this day</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{# One New York day of YC: launches, company posts and site changes, newest first. #}
+{% block content %}
+<header class="page-head">
+  <p class="kicker kicker--yc">Recent batches</p>
+  <h1>{{ heading }}</h1>
+  <p class="lede">{{ count }} item{{ "" if count == 1 else "s" }} from the recent YC batches.</p>
+</header>
+{% if not sections %}
+  <div class="notice"><p>Nothing here yet for this day. Try an earlier day, or the
+    <a href="/archive">Archive</a>.</p></div>
+{% endif %}
+{% for label, items in sections %}
+  <section class="desk">
+    <h2 class="desk__head">{{ label }} <span class="n">{{ items | length }}</span></h2>
+    <ul class="items">
+      {% for item in items %}{% include "_item.html" %}{% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+{% include "_pager.html" %}
+{% endblock %}

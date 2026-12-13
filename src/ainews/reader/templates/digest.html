@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{# News: the day's digest as stories, in its own sections and order; the first story leads. #}
+{% block content %}
+{% if digest is none %}
+  <header class="page-head">
+    <h1>News</h1>
+  </header>
+  <div class="notice">
+    <p>No digest has been built yet. The worker builds one each morning at 07:15;
+      <a href="/posts">Posts</a> has the X posts collected so far.</p>
+  </div>
+{% else %}
+  <header class="page-head">
+    <p class="kicker kicker--news">The digest</p>
+    <h1>News</h1>
+    <p class="lede">{{ count }} item{{ "" if count == 1 else "s" }}
+      since {{ when(digest.window_start) }}{% if digest.dropped %}, {{ digest.dropped }} more left out by the caps{% endif %}.</p>
+  </header>
+  {% if count == 0 %}
+    <div class="notice"><p>Nothing new in this window.</p></div>
+  {% endif %}
+  {% for section in digest.sections if section.items %}
+    {% set lead_first = loop.first %}
+    <section class="desk">
+      <h2 class="desk__head">{{ section_title(section.name) }} <span class="n">{{ section.items | length }}</span></h2>
+      <ul class="items">
+        {% for item in section.items %}{% set lead = lead_first and loop.first %}{% include "_item.html" %}{% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+  <p class="foot"><a href="/archive">Earlier digests</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+docker-compose.override.yml

@@ -1,0 +1,296 @@
+# What ainews watches, and how often. Credentials live in .env, never here.
+# Durations: 30s, 15m, 6h, 1d, 2w.
+#
+# The news comes from feeds (rss.feeds). changedetection is for pages that change without
+# publishing an article: pricing, policy and terms, model docs and deprecations, changelogs, and
+# the few announcement pages that have no feed.
+#
+# Pages checked 2026-10-16 from the running stack. Pages marked fetch_backend: html_webdriver
+# are blocked for a plain HTTP fetch and need the headless browser:
+#   docker compose --profile browser up -d   and set PLAYWRIGHT_DRIVER_URL in .env.
+#
+# Categories: announcements, product, docs, pricing, policy, research, status, news, analysis,
+# community, yc.
+
+rss:
+  enabled: true
+  default_interval: 1h    # how often each feed is fetched, unless the feed sets `interval`
+  backfill: 3d            # a feed's first fetch keeps only entries dated within this window
+  user_agent: "ainews/0.1 (+personal reader)"
+  # Each feed: id (a-z0-9-, unique), name, url, category, priority 1..3 (default 2; 1 is
+  # always shown first), and optionally company (a companies[].id), interval, and
+  # require_keywords (keep an entry only if its title or summary has one, whole word).
+  # A feed URL may not also be a watched page.
+  # The curated feeds (verified 2026-10-17, revised 2026-10-23).
+  # Re-check them live with `uv run python scripts/check_feeds.py`.
+  feeds:
+    # Company blogs
+    - {id: openai, name: OpenAI News, url: "https://openai.com/news/rss.xml", company: openai, category: announcements, priority: 1}
+    - {id: deepmind, name: Google DeepMind, url: "https://deepmind.google/blog/rss.xml", company: google-deepmind, category: announcements, priority: 1}
+    - {id: google-ai, name: Google AI, url: "https://blog.google/technology/ai/rss/", company: google-deepmind, category: announcements, priority: 1}
+    - {id: mistral, name: Mistral AI, url: "https://mistral.ai/rss.xml", company: mistral, category: announcements, priority: 1}
+    - {id: huggingface, name: Hugging Face, url: "https://huggingface.co/blog/feed.xml", company: huggingface, category: announcements, priority: 2}
+    - {id: microsoft-source, name: Microsoft Source AI, url: "https://news.microsoft.com/source/topics/ai/feed/", company: microsoft, category: announcements, priority: 2}
+    - {id: nvidia, name: NVIDIA Newsroom, url: "https://nvidianews.nvidia.com/releases.xml", company: nvidia, category: announcements, priority: 3}
+    - {id: ollama, name: Ollama, url: "https://ollama.com/blog/rss.xml", company: ollama, category: announcements, priority: 3}
+    - {id: google-research, name: Google Research, url: "https://research.google/blog/rss/", company: google-deepmind, category: research, priority: 2}
+    - {id: microsoft-research, name: Microsoft Research, url: "https://www.microsoft.com/en-us/research/feed/", company: microsoft, category: research, priority: 2}
+    # Press
+    - {id: techcrunch, name: TechCrunch AI, url: "https://techcrunch.com/category/artificial-intelligence/feed/", category: news, priority: 2, interval: 1h}
+    - {id: verge, name: The Verge AI, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", category: news, priority: 2, interval: 1h}
+    - {id: ars-ai, name: Ars Technica AI, url: "https://arstechnica.com/ai/feed/", category: news, priority: 2, interval: 1h}
+    - {id: mit-tr, name: MIT Technology Review AI, url: "https://www.technologyreview.com/topic/artificial-intelligence/feed", category: news, priority: 2, interval: 1h}
+    - {id: wired-ai, name: Wired AI, url: "https://www.wired.com/feed/tag/ai/latest/rss", category: news, priority: 2, interval: 1h}
+    - {id: the-decoder, name: The Decoder, url: "https://the-decoder.com/feed/", category: news, priority: 2, interval: 1h}
+    # Analysis
+    - {id: simonwillison, name: Simon Willison, url: "https://simonwillison.net/atom/everything/", category: analysis, priority: 2, interval: 6h}
+    - {id: interconnects, name: Interconnects, url: "https://www.interconnects.ai/feed", category: analysis, priority: 2, interval: 6h}
+    - {id: import-ai, name: Import AI, url: "https://importai.substack.com/feed", category: analysis, priority: 2, interval: 6h}
+    - {id: latent-space, name: Latent Space, url: "https://www.latent.space/feed", category: analysis, priority: 2, interval: 6h}
+    # Research
+    - {id: ai2, name: Ai2, url: "https://allenai.org/rss.xml", category: research, priority: 2, interval: 6h}
+    - {id: apple-ml, name: Apple Machine Learning Research, url: "https://machinelearning.apple.com/rss.xml", category: research, priority: 2, interval: 6h}
+    # YC (the YC tab; kept out of the News digest)
+    - {id: yc-launches, name: Launch HN, url: "https://hnrss.org/launches", category: yc, priority: 1, interval: 1h}
+    - {id: yc-blog, name: YC blog, url: "https://www.ycombinator.com/blog/rss", category: yc, priority: 2, interval: 6h}
+    # Hacker News
+    - {id: hn-ai, name: "Hacker News, AI, 150+ points", url: "https://hnrss.org/newest?q=AI+OR+LLM+OR+OpenAI+OR+Anthropic&points=150", category: community, priority: 2, interval: 1h}
+    - id: hn-frontpage
+      name: "Hacker News front page, 500+ points"
+      url: "https://hnrss.org/frontpage?points=500"
+      category: community
+      priority: 3
+      interval: 1h
+      # The companies' names and keywords, plus general AI terms.
+      require_keywords: [OpenAI, ChatGPT, GPT-5, Sora, Codex, Anthropic, Claude, Claude Code,
+        Google DeepMind, DeepMind, Gemini, Veo, AlphaFold, Meta AI, Llama, Mistral AI, Mistral,
+        Le Chat, xAI, Grok, Hugging Face, HuggingFace, Microsoft, Copilot, NVIDIA, CUDA, Ollama,
+        AI, LLM, LLMs, GPT, model, models, agent, agents, neural, machine learning]
+
+digest:
+  enabled: true             # the worker builds and stores one digest a day
+  time: "07:15"             # local wall-clock time, after the 07:00 X run; quote it
+  timezone: America/New_York
+  max_items: 60             # across all sections, applied after the section caps
+  # Most items per section; the rest are counted as dropped. Sections show in this order.
+  section_caps: {announcements: 15, changes: 10, news: 10, analysis: 6, community: 6, x: 20}
+
+# The morning brief: DeepSeek (V4.1 Flash) reads the day's collected items and writes a
+# three-minute page, the reader's home page. It only reorders and explains what was
+# collected; every line cites its items. Needs DEEPSEEK_API_KEY. A failed attempt is stored with
+# its error and shown as such.
+brief:
+  enabled: true
+  model: deepseek-flash
+  time: "07:25"             # local wall-clock time, after the 07:15 digest; quote it
+  timezone: America/New_York
+  effort: high              # DeepSeek's reasoning effort: low, high or max
+  max_items: 250            # most items sent to the model in one brief
+  # What the reader cares about most; goes into the prompt.
+  interests: frontier models, agents, engineering, research, and important industry changes
+
+# The recent YC batches. ainews fetches each batch's companies from the batch API
+# (https://yc-oss.github.io/api/batches/<batch>.json) and sweeps them once a day: a company's feed
+# where it has one, otherwise a daily check of its homepage. Shown in the reader's YC tab, never in
+# the News digest. The last six batches (about 940 companies in October 2026).
+yc:
+  enabled: true
+  batches: [winter-2027, fall-2026, summer-2026, spring-2026, winter-2026, fall-2025]
+  refresh_interval: 7d    # how often the company list is fetched again
+  homepage_interval: 1d   # how often a homepage without a feed is checked
+  feed_recheck: 7d        # how long before a company with no feed is looked at again
+  managed_tag: ainews-yc  # homepage watches the YC sweep manages
+
+# Hugging Face Daily Papers (https://huggingface.co/papers): the day's notable papers, ranked by
+# the upvotes of the people who read them. Each paper is stored on the day it was listed, so a
+# backfilled day lands on its own date; seeing it again refreshes its upvotes and comments.
+papers:
+  enabled: true
+  interval: 3h            # how often the day's list is fetched again
+  show: 15                # the most papers shown per day
+  # Each paper gets one or two plain-English sentences from DeepSeek, written from its abstract
+  # alone, on DEEPSEEK_API_KEY.
+  explain: true
+
+web:
+  enabled: true
+  poll_interval: 5m       # how often ainews asks changedetection for new snapshots
+  check_interval: 6h      # default for pages without their own `interval`
+  managed_tag: ainews     # sync only touches watches carrying this tag
+  max_diff_chars: 4000
+
+x:
+  enabled: true
+  schedule:               # when the worker collects; `ainews x collect` runs it on demand
+    times: ["07:00"]            # once a day, before the 07:15 digest; quote it
+    timezone: America/New_York  # DST-aware
+  lookback: 25h           # each run sweeps the previous day; 25h covers a DST day. It must be
+                          # < 7d (recent search) and cover the longest gap between scheduled
+                          # runs (+1h for DST)
+  # About the top 20 posts a day. Replies are left out, which
+  # drops the "@grok is this true" flood. Each search below has its own bar, sized with X's free
+  # counts endpoint on 2026-10-23 (posts per day in brackets).
+  base_filters: "-is:retweet -is:reply lang:en"
+  thresholds:             # default floors, used only by a search without its own
+    min_likes: 5000
+  # The per-company keyword searches matched too much that is not AI news ("Gemini", "ChatGPT",
+  # "Microsoft", "Grok"), so they are off; the labs' own accounts are one search instead.
+  company_queries: false
+  max_query_length: 512   # 4096 on Enterprise
+  max_posts_per_query: 100
+  monthly_post_budget: 1500   # local hard stop; ~$7.50/month at $0.005/post
+  topics:
+    - name: lab-accounts     # the labs' own posts, open-weight labs included (~6/day)
+      query: >-
+        from:OpenAI OR from:OpenAIDevs OR from:sama OR from:AnthropicAI OR from:claudeai OR
+        from:GoogleDeepMind OR from:GoogleAI OR from:OfficialLoganK OR from:AIatMeta OR
+        from:MistralAI OR from:xai OR from:Kimi_Moonshot OR from:deepseek_ai OR
+        from:Alibaba_Qwen OR from:huggingface
+      thresholds: {min_likes: 1000}
+    - name: ai-agents        # (~7/day)
+      terms: ["AI agent", "AI agents", "coding agent", "agentic", "computer use", "Claude Code", "Codex"]
+      thresholds: {min_likes: 5000}
+    - name: lab-news         # anyone posting about a lab, only when it is very widely shared (~4/day)
+      terms: ["OpenAI", "Anthropic", "DeepMind", "Meta AI", "Mistral AI", "xAI"]
+      thresholds: {min_likes: 10000}
+    - name: frontier-models  # (~1/day)
+      terms: ["open weights", "open weight", "model release", "frontier model", "LLM"]
+      thresholds: {min_likes: 5000}
+    - name: ai-policy        # (<1/day)
+      terms: ["AI Act", "AI regulation", "AI safety institute", "AI executive order", "AI bill"]
+      thresholds: {min_likes: 3000}
+
+companies:
+  - id: openai
+    name: OpenAI
+    keywords: [OpenAI, ChatGPT, GPT-5, Sora, Codex]
+    x_handles: [OpenAI, OpenAIDevs, sama]
+    pages:
+      # openai.com pages return 403 even to headless Chrome; the RSS feed and the developers
+      # site do not. No unblocked source for the usage policies was found (2026-10-16).
+      # OpenAI News is read as a feed (rss.feeds), so it is no longer a watched page.
+      - url: https://developers.openai.com/api/docs/changelog
+        category: docs
+        interval: 2h
+      - url: https://developers.openai.com/api/docs/pricing
+        category: pricing
+        interval: 12h
+      - url: https://developers.openai.com/api/docs/deprecations
+        category: product
+        interval: 12h
+
+  - id: anthropic
+    name: Anthropic
+    keywords: [Anthropic, Claude, Claude Code]
+    x_handles: [AnthropicAI, claudeai]
+    pages:
+      - url: https://www.anthropic.com/news
+        category: announcements
+        interval: 1h
+      # Engineering posts publish no feed either (checked 2026-10-23); titles are in the static HTML.
+      - url: https://www.anthropic.com/engineering
+        category: research
+        interval: 6h
+      - url: https://platform.claude.com/docs/en/release-notes/overview
+        category: docs
+        interval: 2h
+      - url: https://claude.com/pricing
+        category: pricing
+        interval: 12h
+      - url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+        category: docs
+        interval: 12h
+      - url: https://www.anthropic.com/legal/aup
+        category: policy
+        interval: 1d
+      - url: https://www.anthropic.com/legal/consumer-terms
+        category: policy
+        interval: 1d
+      - url: https://www.anthropic.com/legal/commercial-terms
+        category: policy
+        interval: 1d
+
+  - id: google-deepmind
+    name: Google DeepMind
+    keywords: [DeepMind, Gemini, Veo, AlphaFold]
+    x_handles: [GoogleDeepMind, GoogleAI, OfficialLoganK]
+    pages:
+      # The DeepMind and Google AI blogs are read as feeds (rss.feeds), not watched.
+      - url: https://ai.google.dev/gemini-api/docs/changelog
+        category: docs
+        interval: 2h
+      - url: https://ai.google.dev/gemini-api/docs/pricing
+        category: pricing
+        interval: 12h
+      - url: https://policies.google.com/terms/generative-ai/use-policy
+        category: policy
+        interval: 1d
+      - url: https://ai.google.dev/gemini-api/terms
+        category: policy
+        interval: 1d
+
+  - id: meta
+    name: Meta AI
+    keywords: [Llama, Meta AI]
+    x_handles: [AIatMeta]
+    pages:
+      - url: https://ai.meta.com/blog/
+        category: announcements
+        interval: 2h
+        fetch_backend: html_webdriver   # 400 "access denied" to plain fetch from the container
+      - url: https://www.llama.com/llama4/use-policy/
+        category: policy
+        interval: 1d
+
+  - id: mistral
+    name: Mistral AI
+    keywords: [Mistral AI, Le Chat]
+    x_handles: [MistralAI]
+    pages:
+      # Mistral's news is read as a feed (rss.feeds), not watched.
+      - url: https://docs.mistral.ai/resources/changelogs
+        category: docs
+        interval: 6h
+      - url: https://mistral.ai/pricing/
+        category: pricing
+        interval: 12h
+      - url: https://legal.mistral.ai/terms/usage-policy
+        category: policy
+        interval: 1d
+
+  - id: xai
+    name: xAI
+    keywords: [xAI, Grok]
+    x_handles: [xai]
+    pages:
+      # x.ai returns 403 even to headless Chrome; the docs site does not.
+      - url: https://docs.x.ai/developers/release-notes
+        category: announcements
+        interval: 2h
+      - url: https://docs.x.ai/developers/models
+        category: docs
+        interval: 6h
+      - url: https://docs.x.ai/developers/pricing
+        category: pricing
+        interval: 12h
+      # 403 to a plain fetch on 2026-10-17; x.ai has refused headless Chrome before too.
+      - url: https://x.ai/legal/acceptable-use-policy
+        category: policy
+        interval: 1d
+        fetch_backend: html_webdriver
+
+  - id: huggingface
+    name: Hugging Face
+    keywords: [Hugging Face, HuggingFace]
+
+  - id: microsoft
+    name: Microsoft
+    keywords: [Microsoft, Copilot]
+
+  - id: nvidia
+    name: NVIDIA
+    keywords: [NVIDIA, CUDA]
+
+  - id: ollama
+    name: Ollama
+    keywords: [Ollama]

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{# Every day with a digest or a brief, newest first, by month: the day's lead headline when its
+   brief was built, then the day's tabs. #}
+{% block content %}
+<header class="page-head">
+  <p class="kicker kicker--archive">Back issues</p>
+  <h1>Archive</h1>
+  {% if days %}<p class="lede">{{ days | length }} edition{{ "" if days | length == 1 else "s" }}, newest first.</p>{% endif %}
+</header>
+{% if not days %}
+  <div class="notice"><p>No digests yet.</p></div>
+{% else %}
+  {% for month, rows in months %}
+  <section class="month">
+    <h2 class="rule-head rule-head--month">{{ month }}</h2>
+    <ul class="archive">
+      {% for d in rows %}
+        <li class="archive__day">
+          <span class="archive__date"><span class="archive__wd">{{ d.day.strftime("%a") }}</span><span class="archive__num">{{ d.day.day }}</span></span>
+          <div class="archive__body">
+            {% if d.lead %}<a class="archive__lead" href="/brief/{{ d.date }}">{{ d.lead }}</a>
+            {% elif d.failed %}<span class="archive__lead quiet">The brief could not be built</span>
+            {% elif not d.brief %}<span class="archive__lead quiet">No brief</span>
+            {% else %}<a class="archive__lead quiet" href="/brief/{{ d.date }}">No top story; the brief has notes only</a>{% endif %}
+            <div class="archive__tabs">
+              {% if d.brief %}<a href="/brief/{{ d.date }}">Home</a>{% endif %}
+              {% if d.count is not none %}<a href="/digest/{{ d.date }}">News</a>{% endif %}
+              <a href="/research?day={{ d.date }}">Research</a>
+              <a href="/posts?day={{ d.date }}">Posts</a>
+              <a href="/yc?day={{ d.date }}">YC</a>
+              <a href="/changes?day={{ d.date }}">Changes</a>
+              {% if d.count is not none %}<span class="n">{{ d.count }} item{{ "" if d.count == 1 else "s" }}</span>{% endif %}
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+{% endif %}
+{% endblock %}

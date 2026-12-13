@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<rss version="2.0">
+<channel>
+<title>Example Co</title>
+<link>https://co.example/</link>
+<item>
+<title>Co ships Model Nine</title>
+<link>https://co.example/news/nine/?utm_source=rss</link>
+<guid>g1</guid>
+<author>press@co.example (Press)</author>
+<pubDate>Sat, 17 Oct 2026 09:00:00 +0000</pubDate>
+<description>&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;/p&gt;</description>
+</item>
+<item>
+<title>A garden party</title>
+<link>https://co.example/news/garden</link>
+<guid>g2</guid>
+<pubDate>Fri, 16 Oct 2026 12:00:00 -0400</pubDate>
+<description>Nothing about models.</description>
+</item>
+<item>
+<title>Ancient history</title>
+<link>https://co.example/news/old</link>
+<guid>g0</guid>
+<pubDate>Thu, 17 Sep 2026 12:00:00 +0000</pubDate>
+</item>
+<item>
+<title>Undated note</title>
+<link>https://co.example/news/undated</link>
+</item>
+</channel>
+</rss>

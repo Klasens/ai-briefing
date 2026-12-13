@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171613" media="(prefers-color-scheme: dark)">
+<title>{{ title }} · AI Briefing</title>
+<link rel="stylesheet" href="/style.css">
+{% if analytics %}<script src="{{ analytics }}" defer></script>{% endif %}
+</head>
+<body class="tab-{{ tab }}">
+{# The masthead: the edition's number and date, the six tabs of a day, and the Archive. On a past
+   day the tabs stay on that day. The edition bar below steps between days of the same tab. #}
+<header class="masthead">
+  <div class="masthead__row">
+    <span class="masthead__no">{% if edition and edition.number %}No. {{ edition.number }}{% endif %}</span>
+    <a class="masthead__archive" href="/archive"{% if tab == "archive" %} aria-current="page"{% endif %}>Archive</a>
+  </div>
+  <a class="masthead__name" href="/">AI Briefing</a>
+  <p class="masthead__date">
+    {%- if edition %}{{ edition.day.strftime("%A %-d %B %Y") }}
+    {%- elif tab == "archive" %}Every edition, newest first
+    {%- else %}{{ today.strftime("%A %-d %B %Y") }}{% endif -%}
+  </p>
+  <nav class="sections" aria-label="Sections">
+    <a href="{{ '/brief/' ~ nav_day if nav_day else '/' }}"{% if tab == "home" %} aria-current="page"{% endif %}>Home</a>
+    <a href="{{ '/digest/' ~ nav_day if nav_day else '/news' }}"{% if tab == "news" %} aria-current="page"{% endif %}>News</a>
+    <a href="/research{{ '?day=' ~ nav_day if nav_day else '' }}"{% if tab == "research" %} aria-current="page"{% endif %}>Research</a>
+    <a href="/posts{{ '?day=' ~ nav_day if nav_day else '' }}"{% if tab == "posts" %} aria-current="page"{% endif %}>Posts</a>
+    <a href="/yc{{ '?day=' ~ nav_day if nav_day else '' }}"{% if tab == "yc" %} aria-current="page"{% endif %}>YC</a>
+    <a href="/changes{{ '?day=' ~ nav_day if nav_day else '' }}"{% if tab == "changes" %} aria-current="page"{% endif %}>Changes</a>
+  </nav>
+</header>
+{% if edition %}
+<nav class="edition" aria-label="Editions">
+  <div class="strip">
+    {%- for d in edition.strip %}
+    {%- if d.href %}
+    <a class="strip__day{% if d.edition %} strip__day--ed{% endif %}" href="{{ d.href }}"{% if d.current %} aria-current="date"{% endif %} aria-label="{{ d.date.strftime('%A %-d %B') }}">
+      <span class="strip__wd">{{ d.date.strftime("%a") }}</span><span class="strip__num">{{ d.date.day }}</span></a>
+    {%- else %}
+    <span class="strip__day strip__day--gap{% if d.current %} strip__day--here{% endif %}" aria-label="{{ d.date.strftime('%A %-d %B') }}, nothing built">
+      <span class="strip__wd">{{ d.date.strftime("%a") }}</span><span class="strip__num">{{ d.date.day }}</span></span>
+    {%- endif %}
+    {%- endfor %}
+  </div>
+  <div class="ednav">
+    {% if edition.older %}<a class="ednav__step" href="{{ edition.older[0] }}" rel="prev"><span aria-hidden="true">‹</span> {{ edition.older[1].strftime("%-d %b") }}</a>{% else %}<span class="ednav__step"></span>{% endif %}
+    <span class="ednav__mid">
+      {% if edition.latest %}<a class="ednav__latest" href="{{ edition.latest }}">Latest</a>{% endif %}
+      <a class="ednav__all" href="/archive">All editions</a>
+    </span>
+    {% if edition.newer %}<a class="ednav__step ednav__step--next" href="{{ edition.newer[0] }}" rel="next">{{ edition.newer[1].strftime("%-d %b") }} <span aria-hidden="true">›</span></a>{% else %}<span class="ednav__step"></span>{% endif %}
+  </div>
+</nav>
+{% endif %}
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="colophon">
+  <a class="colophon__name" href="/">AI Briefing</a>
+  <p>Collected from news feeds, Hugging Face papers, X, YC and watched pages; the morning brief
+    is written by DeepSeek from the stored items it links to.</p>
+  {% if privacy %}<p><a href="/privacy"{% if tab == "privacy" %} aria-current="page"{% endif %}>Privacy</a></p>{% endif %}
+</footer>
+</body>
+</html>

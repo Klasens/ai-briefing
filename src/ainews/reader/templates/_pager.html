@@ -1,0 +1,7 @@
+{# The bottom of a day tab: the day before and after, as in the edition bar. #}
+{% if newer or older %}
+<nav class="pager" aria-label="Days">
+  {% if older %}<a href="{{ older }}" rel="prev"><span aria-hidden="true">‹</span> Earlier day</a>{% else %}<span></span>{% endif %}
+  {% if newer %}<a href="{{ newer }}" rel="next">Later day <span aria-hidden="true">›</span></a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

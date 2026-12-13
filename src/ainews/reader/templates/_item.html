@@ -1,0 +1,26 @@
+{# One story: a kicker with its source and companies, the lead's title linked to the original, the
+   publisher's summary, on YC the company's name, batch and one-liner, for a page change the first
+   lines of the diff (removed lines red, added lines green), then a meta line with its engagement,
+   time and where else it turned up. The kicker and meta are plain, so the only taps are the
+   originals. #}
+{% set e = item.lead %}
+<li class="item{% if lead is defined and lead %} item--lead{% endif %}">
+  <div class="kicker">
+    <span class="kicker__src">{{ source_name(e) }}</span>
+    {%- for cid, cname in company_names(e) %}<span class="kicker__co">{{ cname }}</span>{% endfor %}
+  </div>
+  <a class="title" href="{{ e.url }}" target="_blank" rel="noopener">{{ title_of(e) }}</a>
+  {% if excerpt(e) %}<p class="excerpt">{{ excerpt(e) }}</p>{% endif %}
+  {% if post_text(e) %}<p class="post">{{ post_text(e) }}</p>{% endif %}
+  {% if yc_lines and yc_lines.get(e.id) %}<div class="yc">{{ yc_lines[e.id] }}</div>{% endif %}
+  {% if diff_head(e) %}<pre class="diff">
+    {%- for cls, line in diff_head(e) -%}
+      {%- if cls %}<span class="{{ cls }}">{{ line }}</span>{% else %}{{ line }}{% endif %}{% if not loop.last %}{{ "\n" }}{% endif %}
+    {%- endfor -%}
+  </pre>{% endif %}
+  <div class="meta">
+    {% if engagement(e) %}<span class="count">{{ engagement(e) }}</span>{% endif %}
+    <time>{{ when(e.occurred_at) }}</time>
+    {% if item.also %}<span class="also">also on {{ also_on(item) | join(", ") }}</span>{% endif %}
+  </div>
+</li>

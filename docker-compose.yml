@@ -1,0 +1,94 @@
+# ainews stack.
+#   docker compose up -d                      changedetection + worker
+#   docker compose --profile browser up -d    also a headless Chrome for JS-heavy / bot-protected
+#                                             pages (set PLAYWRIGHT_DRIVER_URL in .env)
+# changedetection UI: http://localhost:5000 (bound to localhost only).
+# reader: http://localhost:8080 (bound to localhost only; put your own proxy in front to
+#   publish it). It opens the store read-only; the worker is the only writer.
+
+services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io:0.60.9
+    hostname: changedetection
+    volumes:
+      - changedetection-data:/datastore
+    environment:
+      - PLAYWRIGHT_DRIVER_URL=${PLAYWRIGHT_DRIVER_URL:-}
+      - BASE_URL=${CHANGEDETECTION_BASE_URL:-http://localhost:5000}
+      - TZ=${TZ:-UTC}
+      - DISABLE_VERSION_CHECK=true
+      - HIDE_REFERER=true
+      # changedetection's own LLM features are off; classification belongs to our pipeline.
+      - LLM_FEATURES_DISABLED=true
+      - FETCH_WORKERS=${CHANGEDETECTION_FETCH_WORKERS:-4}
+    ports:
+      - "127.0.0.1:${CHANGEDETECTION_PORT:-5000}:5000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  worker:
+    build: .
+    image: ainews:dev
+    command: ["ainews", "run"]
+    env_file:
+      - path: ${AINEWS_ENV_FILE:-.env}
+        required: false
+    environment:
+      - CHANGEDETECTION_URL=http://changedetection:5000
+      - AINEWS_CONFIG=/app/config/monitoring.yaml
+      - AINEWS_DB_PATH=/data/ainews.db
+    volumes:
+      - ainews-data:/data
+      - ./config:/app/config:ro
+    depends_on:
+      changedetection:
+        condition: service_healthy
+    restart: unless-stopped
+
+  reader:
+    image: ainews:dev
+    build: .
+    command: ["ainews", "serve", "--host", "0.0.0.0", "--port", "8080"]
+    env_file:
+      - path: ${AINEWS_ENV_FILE:-.env}
+        required: false
+    environment:
+      - AINEWS_CONFIG=/app/config/monitoring.yaml
+      - AINEWS_DB_PATH=/data/ainews.db
+    volumes:
+      - ainews-data:/data
+      - ./config:/app/config:ro
+    ports:
+      - "127.0.0.1:${AINEWS_READER_PORT:-8080}:8080"
+    healthcheck:
+      # With the reader's password set (AINEWS_READER_USER and _PASSWORD), the check sends it.
+      test: ["CMD", "python3", "-c", "import base64, os, urllib.request as u; r = u.Request('http://localhost:8080/healthz'); a, p = os.environ.get('AINEWS_READER_USER'), os.environ.get('AINEWS_READER_PASSWORD'); a and p and r.add_header('Authorization', 'Basic ' + base64.b64encode((a + ':' + p).encode()).decode()); u.urlopen(r)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  browser:
+    profiles: ["browser"]
+    # Pinned to the 0.0.3 release tag (2025-08-20), the newest numbered tag on Docker Hub on
+    # 2026-10-17; `latest` (rebuilt 2026-09-14) moves under us. Bump on purpose.
+    image: dgtlmoon/sockpuppetbrowser:0.0.3
+    hostname: browser
+    cap_add:
+      - SYS_ADMIN
+    environment:
+      - SCREEN_WIDTH=1920
+      - SCREEN_HEIGHT=1024
+      - SCREEN_DEPTH=16
+      - MAX_CONCURRENT_CHROME_PROCESSES=4
+    restart: unless-stopped
+
+volumes:
+  changedetection-data:
+  ainews-data:

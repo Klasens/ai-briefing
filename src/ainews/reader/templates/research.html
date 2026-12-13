@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{# One New York day of research: the Hugging Face papers listed that day, most upvoted first,
+   then the labs' research posts first seen that day, newest first. #}
+{% block content %}
+<header class="page-head">
+  <p class="kicker kicker--research">Papers and labs</p>
+  <h1>{{ heading }}</h1>
+  <p class="lede">{{ listed }} paper{{ "" if listed == 1 else "s" }} on Hugging Face, most upvoted first.</p>
+</header>
+{% if not papers and not posts and not more %}
+  <div class="notice"><p>Nothing here yet for this day. Try an earlier day, or the
+    <a href="/archive">Archive</a>.</p></div>
+{% endif %}
+{% if papers %}
+  <section class="desk">
+    <h2 class="desk__head">Papers <span class="n">{{ papers | length }}</span></h2>
+    <ol class="items papers">
+      {% for p in papers %}
+      <li class="item">
+        <div class="kicker"><span class="kicker__src">Paper {{ loop.index }}</span></div>
+        <a class="title" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>
+        {% if p.plain %}<p class="plain">{{ p.plain }}</p>
+        {% elif p.gist %}<p class="excerpt">{{ p.gist }}</p>{% endif %}
+        {% if p.meta %}<div class="meta"><span>{{ p.meta }}</span></div>{% endif %}
+        <div class="links">
+          {% for label, href in p.links %}<a href="{{ href }}" target="_blank" rel="noopener">{{ label }}</a>{% endfor %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if more %}<p class="more"><a href="{{ hf_day }}" target="_blank" rel="noopener">{{ more }} more on Hugging Face</a></p>{% endif %}
+  </section>
+{% elif more %}
+  <p class="more"><a href="{{ hf_day }}" target="_blank" rel="noopener">{{ more }} more on Hugging Face</a></p>
+{% endif %}
+{% if posts %}
+  <section class="desk">
+    <h2 class="desk__head">From the labs <span class="n">{{ posts | length }}</span></h2>
+    <ul class="items">
+      {% for item in posts %}{% include "_item.html" %}{% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% include "_pager.html" %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{# Posts and Changes: one list each, no filters. #}
+{% block content %}
+<header class="page-head">
+  {% if kicker %}<p class="kicker kicker--{{ tab }}">{{ kicker }}</p>{% endif %}
+  <h1>{{ heading or title }}</h1>
+  {% if lede %}<p class="lede">{{ lede }}</p>{% endif %}
+</header>
+{% if not items %}
+  <div class="notice"><p>Nothing here yet for this day. Try an earlier day, or the
+    <a href="/archive">Archive</a>.</p></div>
+{% else %}
+  <ul class="items items--{{ tab }}">
+    {% for item in items %}{% include "_item.html" %}{% endfor %}
+  </ul>
+{% endif %}
+{% include "_pager.html" %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{
+  "day": "2026-11-30",
+  "articles": [
+    {
+      "source_id": "hn-ai:42000001",
+      "url": "https://news.ycombinator.com/item?id=42000001",
+      "title": "Ask HN: How do you review AI-written pull requests?",
+      "feed": "hn-ai",
+      "category": "community",
+      "priority": 2,
+      "seen_minutes_before_cut": 300
+    },
+    {
+      "source_id": "hn-ai:42000002",
+      "url": "https://news.ycombinator.com/item?id=42000002",
+      "title": "Ask HN: What is your on-call setup as a solo founder?",
+      "feed": "hn-ai",
+      "category": "community",
+      "priority": 2,
+      "seen_minutes_before_cut": 240
+    },
+    {
+      "source_id": "huggingface:small-model",
+      "url": "https://lab.example/blog/small-model",
+      "title": "Lab ships a smaller open model",
+      "feed": "huggingface",
+      "category": "announcements",
+      "priority": 1,
+      "seen_minutes_before_cut": 420
+    },
+    {
+      "source_id": "hn-ai:42000003",
+      "url": "https://lab.example/blog/small-model/?utm_source=hnrss&ref=hn",
+      "title": "Lab ships a smaller open model",
+      "feed": "hn-ai",
+      "category": "community",
+      "priority": 2,
+      "seen_minutes_before_cut": 180
+    }
+  ]
+}

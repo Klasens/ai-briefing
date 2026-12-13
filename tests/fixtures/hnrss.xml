@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Hacker News: Newest</title>
+<link>https://news.ycombinator.com/newest</link>
+<item>
+<title>Co ships Model Nine</title>
+<description><![CDATA[
+<p>Article URL: <a href="https://co.example/news/nine">https://co.example/news/nine</a></p>
+<p>Comments URL: <a href="https://news.ycombinator.com/item?id=1">https://news.ycombinator.com/item?id=1</a></p>
+<p>Points: 412</p>
+<p># Comments: 97</p>
+]]></description>
+<pubDate>Sat, 17 Oct 2026 10:00:00 +0000</pubDate>
+<link>https://co.example/news/nine</link>
+<dc:creator>someone</dc:creator>
+<comments>https://news.ycombinator.com/item?id=1</comments>
+<guid isPermaLink="false">https://news.ycombinator.com/item?id=1</guid>
+</item>
+<item>
+<title>Unrelated gardening</title>
+<description><![CDATA[<p>Points: 900</p><p># Comments: 3</p>]]></description>
+<pubDate>Sat, 17 Oct 2026 10:00:00 +0000</pubDate>
+<link>https://garden.example/x</link>
+<guid isPermaLink="false">https://news.ycombinator.com/item?id=2</guid>
+</item>
+</channel>
+</rss>

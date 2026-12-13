@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Blog</title>
+<id>urn:blog</id>
+<updated>2026-10-17T11:00:00Z</updated>
+<entry>
+<title>Thoughts on Co and its models</title>
+<link href="https://blog.example/p/1"/>
+<id>urn:blog:1</id>
+<author><name>Ada</name></author>
+<updated>2026-10-17T11:00:00Z</updated>
+<summary type="html">&lt;p&gt;A &lt;i&gt;long&lt;/i&gt; read.&lt;/p&gt;</summary>
+</entry>
+</feed>
